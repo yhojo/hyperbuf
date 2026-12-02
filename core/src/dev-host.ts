@@ -40,6 +40,11 @@ export async function createDevHost(base = ""): Promise<HyperbufHost> {
       if (!res.ok) throw new Error(`${path}: ${res.status}`);
       return res.text();
     },
+    async readText(path) {
+      const res = await fetch(api(`text?path=${encodeURIComponent(path)}`));
+      if (!res.ok) throw new Error(await res.text());
+      return res.text();
+    },
     onFileChanged(callback) {
       listeners.push(callback);
       if (!events) {

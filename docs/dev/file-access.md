@@ -14,7 +14,7 @@ As a viewer, HyperBuf can **read Markdown from any location**. At the same time,
 
 The following routes all go through the same judgment.
 
-- Clicking a link
+- Clicking a link (to a document, or to a text file shown as a source buffer; [buffer-model.md](buffer-model.md) §2.3)
 - "Open" from the CLI, Emacs, or the URL scheme
 - Resources such as images referenced by a document
 
@@ -26,6 +26,8 @@ The strictness differs by route. The URL scheme (`hyperbuf://open?...`) can be t
 | **URL scheme**                                                           | A file not in the allow paths is **confirmed in the minibuffer even outside the warn paths** |
 | Link click, resources                                                    | Judged by the path rules (§3) only                                                           |
 | `C-x C-f`, a path typed in the minibuffer                                | Not judged (the user's intent)                                                               |
+
+**Note: text files that are not Markdown.** Only a link in a document opens one, and the link is judged by the same path rules as a link to a document. Since any text file a link names can now be displayed (a `.env`, a key file), the warn paths matter more than before: the defaults (§6) cover the usual places for secrets, and displaying a file sends it nowhere (no script runs and there is no network access; [architecture.md](architecture.md) §4). The shell additionally limits what is read by content and size, whatever the path.
 
 **Note: the CLI's first launch.** When the app is not running, the CLI starts it with `hyperbuf://ping` (launch only), waits until the socket appears, and then sends the "open" request over the socket. All CLI and Emacs requests go through the socket. The URL scheme is used for launching the app and for "open" from external links. This form is used because passing the first file by URL at launch would show the URL-scheme confirmation on every launch.
 

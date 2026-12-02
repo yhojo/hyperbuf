@@ -41,7 +41,7 @@ For an introduction to the basic operations, see [getting-started.md](getting-st
 | `DEL`, `M-v`, `S-SPC` | `scroll-page-up` | Scroll up one screen |
 | `M-<` | `beginning-of-document` | Go to the beginning of the document |
 | `M->` | `end-of-document` | Go to the end of the document |
-| `M-g g` | `goto-line` | Go to a line number of the source Markdown |
+| `M-g g` | `goto-line` | Go to a line number of the source (the Markdown source of a document) |
 
 ## Headings
 

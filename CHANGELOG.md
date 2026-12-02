@@ -16,6 +16,8 @@ This project adheres to [Semantic Versioning](https://semver.org/) from 1.0.0 on
 
 - YAML front matter (the `---` block at the very start of a document) is now shown as a table with one row per key (GitHub shows the same data with the keys in a header row); nested mappings and lists become nested tables, and a list of mappings a table with one row per item. It used to be rendered as a horizontal rule and a heading. Values are shown as plain text; YAML that cannot be parsed is shown as its source with the error.
 
+- Links to text files that are not Markdown (source code, JSON, configuration files, logs) now open the file as highlighted text with line numbers, like a file page on GitHub, instead of failing with "not a markdown file". The visit is pushed onto the reference history, so Back returns to the document, and a link can point to a line (`src/main.ts#L42`, `#L10-L20` or `#line:42`). The language is chosen from the file name; the file's content is always shown as text (HTML is not rendered). Such files open only from a link in a document: `C-x C-f`, listings, search, the CLI and Emacs stay limited to Markdown. Files over 1 MB and files that are not UTF-8 text are not opened; highlighting is skipped for files over 256 KB or with very long lines.
+
 ### Fixed
 
 - With a Japanese input source, Option + letter in the minibuffer (`M-p` / `M-n`, and the new word keys) no longer starts a conversion holding a symbol such as `∫`; the key works as Meta. Cancelling a dead key's conversion (`M-n`, `M-e`) now keeps the cursor where it was.

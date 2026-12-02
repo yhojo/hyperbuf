@@ -5,13 +5,25 @@
 
 import { currentEntry, openBuffer, resolveLink, selectedWindow, visit } from "../model.ts";
 import type { Win } from "../model.ts";
+import type { HyperbufHost } from "../host.ts";
 import { abbreviateHome } from "../paths.ts";
+import { isSourcePath } from "../source.ts";
 import type { AppContext } from "./context.ts";
+
+/**
+ * Reads the text of a file buffer: Markdown through `readFile`, anything else (a source buffer) through `readText`.
+ * Which non-Markdown files may be opened at all is decided by the callers: only `follow` opens a new one.
+ */
+export async function readBuffer(host: HyperbufHost, path: string): Promise<string> {
+  if (!isSourcePath(path)) return host.readFile(path);
+  if (!host.readText) throw new Error("only Markdown files are supported by this host");
+  return host.readText(path);
+}
 
 /** If there is no buffer, read it from the host and create it. */
 export async function ensureBuffer(ctx: AppContext, path: string): Promise<void> {
   if (ctx.model.buffers.has(path)) return;
-  openBuffer(ctx.model, path, await ctx.host.readFile(path));
+  openBuffer(ctx.model, path, await readBuffer(ctx.host, path));
 }
 
 /** Opens a document in the selected window (pushed onto the reference history). Failures are handled by the caller. */

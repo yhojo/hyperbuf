@@ -28,7 +28,7 @@ const host = window.hyperbufHost ?? (await createDevHost());
 // starry-night fetches WASM from an external CDN by default, so point it at the bundled file (local first)
 const renderer = await createRenderer({ onigUrl: new URL(onigWasm, import.meta.url) });
 window.__hyperbuf = await startApp({
-  // After reading the document, prepare the large grammars its code blocks use, before rendering
+  // After reading the document, prepare the large grammars its code blocks (or the source file itself) use, before rendering
   host: {
     ...host,
     readFile: async (path: string) => {
@@ -36,6 +36,13 @@ window.__hyperbuf = await startApp({
       await renderer.prepare(text);
       return text;
     },
+    ...(host.readText && {
+      readText: async (path: string) => {
+        const text = await host.readText!(path);
+        await renderer.prepareSource(path);
+        return text;
+      },
+    }),
   },
   renderer,
 }).catch((err: unknown) => {

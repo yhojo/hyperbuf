@@ -20,6 +20,7 @@ import {
 import { dirname } from "../paths.ts";
 import type { Renderer } from "../pipeline.ts";
 import { uniquifyNames } from "../names.ts";
+import { isSourcePath } from "../source.ts";
 import { findAnchor, topSourceLine, visibleAnchor } from "./anchors.ts";
 import { hydrateDiagrams } from "./diagrams.ts";
 
@@ -531,21 +532,25 @@ export class Views {
       const reload = view.lastEntry === entry;
       const anchor = reload ? visibleAnchor(view.content) : null;
       const ratio = reload ? view.content.scrollTop / Math.max(1, view.content.scrollHeight) : 0;
+      const top = view.content.scrollTop;
       const changedLine =
         reload && this.followUpdates && !!view.lastText
           ? firstChangedLine(view.lastText, buf.text)
           : null;
       view.lastText = buf.text;
-      const { html, ms } = renderer.renderMarkdown(buf.text, {
-        docPath: entry.path,
-        resolveResource,
-      });
+      // A text file that is not Markdown is shown as source text with line numbers (source.ts)
+      const source = isSourcePath(entry.path);
+      const { html, ms } = source
+        ? renderer.renderSource(buf.text, entry.path)
+        : renderer.renderMarkdown(buf.text, { docPath: entry.path, resolveResource });
       this.stats.ms = ms;
       view.content.innerHTML = `<div class="markdown-body">${html}</div>`;
       this.restoreLink(view, entry);
       const token = ++view.renderToken;
       if (reload) {
         view.computeTop = () => {
+          // Lines of source text all have the same height, so the same offset is the same line (a growing log stays put)
+          if (source) return top;
           const target =
             anchor && view.content.querySelector<HTMLElement>(`#${CSS.escape(anchor.id)}`);
           return target ? target.offsetTop + anchor.delta : view.content.scrollHeight * ratio;

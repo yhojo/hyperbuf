@@ -36,6 +36,7 @@ import { displayedText } from "./count-dom.ts";
 import { pinDiagramTheme } from "./diagrams.ts";
 import { locateFromDom } from "./locate-dom.ts";
 import { ensureBuffer, errorMessage, follow, openAt } from "./navigation.ts";
+import { isSourcePath } from "../source.ts";
 import { abbreviateHome, printTitle } from "../paths.ts";
 import { bufferNames, currentProjectRoot } from "./directory.ts";
 import { projectBuffers } from "./project.ts";
@@ -152,7 +153,7 @@ export const COMMAND_DOCS: Readonly<Record<CommandName, string>> = {
   "other-frame": "Select the next frame",
   "delete-other-frames": "Delete all other frames",
   "goto-heading": "Go to a heading chosen from a list",
-  "goto-line": "Go to a line number of the source Markdown",
+  "goto-line": "Go to a line number of the source (the Markdown source of a document)",
   "count-words":
     "Count the lines, words and characters of the selected text (or of the whole document) as displayed",
   "isearch-forward":
@@ -233,6 +234,11 @@ export function createCommands(ctx: AppContext): Commands {
   const openPicked = async (picking: Promise<string | null>): Promise<void> => {
     const path = await picking;
     if (!path) return;
+    // Text files other than Markdown open only from a link in a document (docs/dev/buffer-model.md §2.3)
+    if (isSourcePath(path)) {
+      echo.message("Only Markdown (.md) files can be opened");
+      return;
+    }
     try {
       await openAt(ctx, path);
     } catch (err) {
@@ -427,6 +433,10 @@ export function createCommands(ctx: AppContext): Commands {
         echo.message(
           "Documents without a file (e.g. search results) cannot be edited in the editor",
         );
+        return;
+      }
+      if (isSourcePath(entry.path)) {
+        echo.message("Only Markdown documents can be edited in the editor");
         return;
       }
       const location = locateFromDom({

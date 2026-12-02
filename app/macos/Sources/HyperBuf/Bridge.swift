@@ -42,6 +42,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 projectRoot: (dir) => call({ op: "project-root", path: dir }),
                 vcsBranch: (dir) => call({ op: "vcs-branch", path: dir }),
                 readFile: (path) => call({ op: "read", path }),
+                readText: (path) => call({ op: "read-text", path }),
                 checkAccess: (paths) => call({ op: "check-access", paths }),
                 allow: (remember) => call({ op: "allow", remember }),
                 listRemembered: () => call({ op: "list-remembered" }),
@@ -163,6 +164,13 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             } catch {
                 replyHandler(nil, Bridge.describe(error))
             }
+        case "read-text":
+            guard let path = body["path"] as? String else { return replyHandler(nil, "bad request") }
+            do {
+                replyHandler(try access.readText(path), nil)
+            } catch {
+                replyHandler(nil, Bridge.describe(error))
+            }
         case "check-access":
             guard let paths = body["paths"] as? [String] else { return replyHandler(nil, "bad request") }
             replyHandler(paths.map { frame.judge($0) }, nil)
@@ -281,6 +289,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         switch error as? AccessError {
         case .invalidPath: "invalid path"
         case .notMarkdown: "not a markdown file"
+        case .notText: "not a UTF-8 text file"
+        case .tooLarge: "too large to show (limit 1 MB)"
         case .notFound: "not found"
         case .unsupportedResource: "unsupported resource"
         case .needsConfirmation: "needs confirmation"

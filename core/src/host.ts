@@ -109,6 +109,13 @@ export interface HyperbufHost {
    * (paths the user typed or chose, already-judged external requests, restored sessions).
    */
   readFile(path: string): Promise<string>;
+  /**
+   * Reads a text file that is not Markdown, for a source buffer (docs/dev/buffer-model.md §2.3). The Web core calls it
+   * only for the target of a link in a document (and to bring such a buffer back: reload, history, session).
+   * The shell decides what is a text file (by content, not by extension) and refuses large files. Like `readFile`,
+   * it does not judge access: the Web core asks `checkAccess` before following a link. When absent, such links are not opened.
+   */
+  readText?(path: string): Promise<string>;
   /** Judgment of a file that a link or resource points to. A warn path needs confirmation. */
   checkAccess?(paths: string[]): Promise<Access[]>;
   /** Confirmation approved: remember the `remember` path (persisted). Only paths the shell proposed are remembered. */

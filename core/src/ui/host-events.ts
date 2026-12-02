@@ -8,7 +8,7 @@ import { currentEntry, jump, openBuffer, selectedWindow } from "../model.ts";
 import type { Commands } from "./commands.ts";
 import type { AppContext } from "./context.ts";
 import { abbreviateHome } from "../paths.ts";
-import { ensureBuffer, errorMessage } from "./navigation.ts";
+import { ensureBuffer, errorMessage, readBuffer } from "./navigation.ts";
 
 export function wireHostEvents(ctx: AppContext, commands: Commands): void {
   const { host, model, views, echo, minibuffer } = ctx;
@@ -23,7 +23,7 @@ export function wireHostEvents(ctx: AppContext, commands: Commands): void {
       return;
     }
     try {
-      openBuffer(model, path, await host.readFile(path));
+      openBuffer(model, path, await readBuffer(host, path));
       views.refresh();
       echo.message(`Reverted: ${abbreviateHome(path, host.home)}`);
     } catch (err) {

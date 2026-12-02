@@ -20,7 +20,7 @@ import type { KeyboardHandle } from "./keyboard.ts";
 import { createKeymap } from "../keys.ts";
 import { resolveBindings } from "./keymap.ts";
 import { createMinibuffer } from "./minibuffer.ts";
-import { follow, openAt } from "./navigation.ts";
+import { follow, openAt, readBuffer } from "./navigation.ts";
 import { searchProject } from "./search.ts";
 import { applySelection } from "./selection-state.ts";
 import { createSessionSaver, restoreSession } from "./session.ts";
@@ -89,7 +89,7 @@ export async function startApp(options: {
     const buf = model.buffers.get(path);
     if (!buf) return;
     try {
-      const text = await host.readFile(path);
+      const text = await readBuffer(host, path);
       if (text !== buf.text || buf.missing) {
         openBuffer(model, path, text);
         buf.missing = false;

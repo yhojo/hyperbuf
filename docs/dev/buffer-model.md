@@ -26,10 +26,11 @@ Following Emacs, HyperBuf makes the **buffer** the protagonist.
 | Kind                       | Identity                                                     | Example               |
 | -------------------------- | ------------------------------------------------------------ | --------------------- |
 | File buffer                | Absolute path (normalized with `realpath`; judged by target) | `~/notes/a.md`        |
+| Source buffer (§2.3)       | Absolute path, as for a file buffer                          | `~/work/src/main.ts`  |
 | Virtual buffer (search)    | `*search: …*` (has the search's origin directory)            | `*search: foo*<docs>` |
 | Virtual buffer (help etc.) | `*Help: …*` and the like                                     | `*Help: bindings*`    |
 
-- Only `.md` files can be file buffers. Since HyperBuf is a viewer, it never creates a new file that does not exist.
+- Only `.md` files can be file buffers. The one exception is a **source buffer**: a text file that a link in a document points to (§2.3). Since HyperBuf is a viewer, it never creates a new file that does not exist.
 - An anchor (`#heading`, `#line:N`) is not part of a buffer's identity. It is the position of an entry in the reference history.
 
 ### 2.2 Opening and closing
@@ -37,11 +38,24 @@ Following Emacs, HyperBuf makes the **buffer** the protagonist.
 A buffer is created by the following operations (if it is already open, the operation switches to that buffer).
 
 - `C-x C-f`, `C-x p f` (§5, §6)
-- A link in a document
+- A link in a document (the only operation that also opens a text file that is not Markdown; §2.3)
 - "Open" from the CLI, Emacs, or the URL scheme ([integration-protocol.md](integration-protocol.md))
 - Session restore (§9)
 
 `C-x k` closes a buffer. The list of buffers is kept per frame (§7).
+
+### 2.3 Source buffers
+
+Documents often link to source code, JSON, configuration files and logs. Following such a link shows the file as **highlighted text with line numbers** (like a file page on GitHub), so that a look at the referenced file does not need a trip to the editor. This is an aid while reading documents; HyperBuf does not become a general file viewer.
+
+- **Opened only from a link in a document.** `C-x C-f`, `C-x p f`, the listings, full-text search, the CLI, Emacs and the URL scheme stay limited to `.md` (to read a source file on its own, use the editor). Once opened, a source buffer behaves like any buffer: the visit is pushed onto the reference history, it appears in `C-x b`, it is reloaded when the file changes (§8) and it is restored with the session (§9).
+- **What can be opened is decided by content, not by extension** (`Makefile`, `Dockerfile` and the like have none). The shell (`FileAccess.readText`) accepts a regular file of **at most 1 MiB** that is valid UTF-8 and contains no NUL. The size is checked before the file is read and the read itself is bounded, so a link to a huge log or a binary costs nothing; it is refused with a message in the echo area. Access is judged like any other link ([file-access.md](file-access.md) §2).
+- **The content is never interpreted.** HTML, SVG and Markdown-like files are shown as their source text: the Web core builds the display from text nodes and the highlighter's output only (`core/src/source.ts`, `renderSource` in `core/src/pipeline.ts`). There are no links, images or diagrams in a source buffer.
+- **Language:** chosen from the file name, then the extension, with the same grammars as code blocks ([syntax-highlighting.md](../user/syntax-highlighting.md)). An unknown language is shown as plain text.
+- **Limits that keep rendering responsive** (the Web core): highlighting is skipped above 256 KiB or when a line is longer than 2,000 characters (a TextMate grammar takes time quadratic in the length of a line; a minified file would stall the UI), and at most 50,000 lines are shown (a notice tells how many there are). Measured in the app: a 1 MiB log of 16,000 lines is shown in about 0.2 s.
+- **Positions:** each line is an element, so `path#line:N`, `goto-line`, the `L40` of the mode line and following updates work by line. Links may also use GitHub's `#L10` and `#L10-L20` ([interaction-model.md](interaction-model.md) §5.2). Heading navigation does nothing (there are no headings), and "Edit in Emacs" is not offered (the edit-location contract covers Markdown only).
+- Long lines are not wrapped; the text scrolls sideways, like a code block in a document.
+- Check: `scripts/integration-test-source.sh`.
 
 ## 3. Buffer names and display
 

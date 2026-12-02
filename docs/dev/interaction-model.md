@@ -113,6 +113,7 @@ The history of the original window is copied to the new window (similar to dupli
 ### 5.2 Line anchors
 
 - `path#line:N` points to line N of the original Markdown (the nearest block at or before it). It is opened through the same route as a heading anchor (`path#heading`).
+- In a source buffer ([buffer-model.md](buffer-model.md) §2.3) it points to exactly that line (a line past the end is the last line). There, GitHub's forms `path#L10`, `path#L10-L20` and `path#L10-20` are also accepted and point to the first line of the range, because links written for GitHub use them. In a Markdown document `#L10` stays an ordinary heading anchor.
 - It is used for jumping to the matching line from search results, and for "open with a file and line" in the CLI / Emacs integration ([integration-protocol.md](integration-protocol.md)).
 
 ## 6. Input and commands

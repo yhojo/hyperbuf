@@ -163,6 +163,23 @@ createServer(async (req, res) => {
       if (!file) return send(res, 404, "not found");
       return send(res, 200, await readFile(file, "utf8"), MIME[".md"]);
     }
+    if (pathname === "/__project/text") {
+      // A text file that is not Markdown, for a source buffer. The same rules as the macOS shell
+      // (FileAccess.readText): a regular file, at most 1 MiB, valid UTF-8 without NUL
+      const file = await contained(url.searchParams.get("path") ?? "");
+      const info = file ? await stat(file).catch(() => null) : null;
+      if (!file || !info) return send(res, 404, "not found");
+      if (!info.isFile()) return send(res, 415, "not a UTF-8 text file");
+      if (info.size > 1024 * 1024) return send(res, 413, "too large (limit 1 MB)");
+      const data = await readFile(file);
+      try {
+        if (data.includes(0)) throw new Error("NUL");
+        const text = new TextDecoder("utf-8", { fatal: true }).decode(data);
+        return send(res, 200, text, "text/plain; charset=utf-8");
+      } catch {
+        return send(res, 415, "not a UTF-8 text file");
+      }
+    }
     if (pathname.startsWith("/__project/raw/")) {
       const path = "/" + decodeURIComponent(pathname.slice("/__project/raw/".length));
       const ext = extname(path).toLowerCase();

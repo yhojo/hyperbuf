@@ -3,11 +3,27 @@
 
 // Finds anchors (headings, lines, footnotes) in a rendered document.
 
+import { lineOfAnchor } from "../source.ts";
+
 /** Prefix that sanitize adds to ids. Must not be removed, to avoid clashes with the app's DOM. */
 export const ID_PREFIX = "user-content-";
 
-/** "line:N" points to line N of the source Markdown (the nearest preceding block). */
+/** The line elements of a source buffer (source.ts; line N is item N - 1). null for a document. */
+function sourceLineElements(root: HTMLElement): HTMLCollection | null {
+  return root.querySelector(".source-view > code")?.children ?? null;
+}
+
+/**
+ * "line:N" points to line N of the source Markdown (the nearest preceding block).
+ * In a source buffer only line anchors exist (`line:N`, and GitHub's `L10` / `L10-L20`); a line past the end is the last line.
+ */
 export function findAnchor(root: HTMLElement, anchor: string): HTMLElement | null {
+  const lines = sourceLineElements(root);
+  if (lines) {
+    const line = lineOfAnchor(anchor);
+    if (line === null || lines.length === 0) return null;
+    return lines[Math.min(line, lines.length) - 1] as HTMLElement;
+  }
   const m = /^line:(\d+)$/.exec(anchor);
   if (m) {
     const n = Number(m[1]);
@@ -26,6 +42,19 @@ export function findAnchor(root: HTMLElement, anchor: string): HTMLElement | nul
 
 /** Source Markdown line number of the block at the top of the screen (`L40` in the mode line). null if none. */
 export function topSourceLine(content: HTMLElement): number | null {
+  const lines = sourceLineElements(content);
+  if (lines) {
+    if (lines.length === 0) return null;
+    // Lines are in order, so search by halves: this runs on every scroll and a source buffer can have tens of thousands of lines
+    let low = 0;
+    let high = lines.length - 1;
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if ((lines[mid] as HTMLElement).offsetTop <= content.scrollTop + 1) low = mid;
+      else high = mid - 1;
+    }
+    return low + 1;
+  }
   let line: number | null = null;
   for (const el of content.querySelectorAll<HTMLElement>("[data-source-line]")) {
     if (el.offsetTop > content.scrollTop + 1) break;

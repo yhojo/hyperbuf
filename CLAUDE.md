@@ -43,6 +43,7 @@ scripts/integration-test-session.sh                   # needs a GUI session: qui
 scripts/integration-test-project.sh                   # needs a GUI session: project roots in a real WKWebView (C-x p f / g / b / k: VCS marker ascent, default-directory fallback, projectIgnorePaths, per-project buffers; M-s g stays on the buffer's directory)
 scripts/integration-test-ipc.sh                       # needs a GUI session: real .app + socket client + `hyperbuf` CLI + hyperbuf:// URL (open / warn-path confirm / URL-scheme confirm / timeout / errors)
 scripts/integration-test-print.sh                     # needs a GUI session: print-buffer (File > Print…, Cmd-P) in a real WKWebView, written to a PDF instead of the dialog (selected window only, dark appearance, minibuffer open)
+scripts/integration-test-source.sh                    # needs a GUI session: source buffers in a real WKWebView (a link to a text file that is not Markdown: highlighting, line anchors, history, reload, refusals, time at the size limit)
 (cd cli && swift run hyperbuf docs/history/migration-plan.md:20)   # opens a file at a line in a running HyperBuf (launches it if needed)
 ```
 
@@ -56,6 +57,7 @@ A keyboard-driven macOS viewer (not an editor) for browsing many cross-reference
 
 - **buffer / window / frame model**, borrowed from Emacs: a buffer (document) is separate from a window (view); a frame (macOS window, `Cmd-1`…`Cmd-9`, `C-x 5 …`) is an independent workspace with its own buffers, history and window splits. The same buffer can be shown in multiple windows, each keeping its own scroll position. See `docs/dev/buffer-model.md` and `docs/dev/interaction-model.md`.
 - **There is no "project" concept.** Buffers are identified by absolute path and everything is relative to the current buffer's directory (Emacs `default-directory`). A project root is only computed from a buffer when needed (`C-x p …`). See `docs/dev/buffer-model.md`.
+- **Only Markdown is opened, except from links.** A link in a document to another text file (source code, JSON, a log) opens it as a read-only source buffer with highlighting and line numbers; `C-x C-f`, listings, search, the CLI and Emacs stay limited to `.md`. HyperBuf is not a general file viewer. See `docs/dev/buffer-model.md` §2.3.
 - **Back/Forward is reference history** (documents, anchors, positions per window). Buffer switches (`C-x b`) are also pushed onto it; the `C-x b` MRU order is managed separately.
 - **The renderer/navigation core is a shell-independent web bundle.** The only boundary to a shell is the `hyperbufHost` contract (`core/src/host.ts`). Other OSes are expected to get their own native shell, not a shared cross-platform one. See `docs/dev/architecture.md`.
 

@@ -36,6 +36,7 @@ import type { VFile } from "vfile";
 import { FRONT_MATTER_CLASS, FRONT_MATTER_ERROR_CLASS, renderFrontMatter } from "./frontmatter.ts";
 import { unescapeMathUnderscores } from "./math.ts";
 import { resolveLink } from "./model.ts";
+import { MAX_LINES, canHighlight, languageFlags, sourceLines, splitLines } from "./source.ts";
 
 declare module "vfile" {
   interface DataMap {
@@ -69,6 +70,13 @@ export interface Renderer {
   /** Loads the large grammars (Emacs Lisp, etc.) that the body's code blocks use, before rendering. */
   prepare(text: string): Promise<void>;
   renderMarkdown(text: string, context: RenderContext): RenderResult;
+  /** Loads the large grammar a source file of this path needs, before rendering. */
+  prepareSource(path: string): Promise<void>;
+  /**
+   * Renders a text file that is not Markdown as highlighted text, one element per line (source.ts). The language is
+   * chosen from the file name; unknown languages and files too large to highlight are shown as plain text.
+   */
+  renderSource(text: string, path: string): RenderResult;
 }
 
 /**
@@ -335,32 +343,94 @@ export async function createRenderer(options: { onigUrl?: URL } = {}): Promise<R
     .use(rehypeCodeBlocks, () => starryNight)
     .use(rehypeStringify);
 
+  const stringifier = unified().use(rehypeStringify);
+
   return {
     configure(next) {
       Object.assign(settings, next);
     },
-    async prepare(text) {
-      const flags = fenceFlags(text);
-      const needed = LAZY.filter(
-        (g) => !requested.has(g.scope) && g.flags.some((f) => flags.has(f)),
-      );
-      for (const g of needed) requested.add(g.scope);
-      if (needed.length > 0) {
-        chain = chain.then(async () => {
-          try {
-            active.push(...(await Promise.all(needed.map((g) => g.load()))));
-            starryNight = await createStarryNight([...EAGER, ...active], starryOptions);
-          } catch {
-            for (const g of needed) requested.delete(g.scope);
-          }
-        });
-      }
-      await chain; // if a grammar is loading, wait until it finishes (so everything is ready before rendering)
-    },
+    prepare: (text) => load(fenceFlags(text)),
+    prepareSource: (path) => load(new Set(languageFlags(path))),
     renderMarkdown(text, { docPath, resolveResource }) {
       const t0 = performance.now();
       const file = processor.processSync({ value: text, data: { docPath, resolveResource } });
       return { html: String(file), ms: performance.now() - t0 };
     },
+    renderSource(text, path) {
+      const t0 = performance.now();
+      const html = stringifier.stringify(sourceTree(text, path, starryNight));
+      return { html, ms: performance.now() - t0 };
+    },
   };
+
+  /** Loads the lazy grammars that match the flags and waits until they are usable. */
+  async function load(flags: ReadonlySet<string>): Promise<void> {
+    const needed = LAZY.filter((g) => !requested.has(g.scope) && g.flags.some((f) => flags.has(f)));
+    for (const g of needed) requested.add(g.scope);
+    if (needed.length > 0) {
+      chain = chain.then(async () => {
+        try {
+          active.push(...(await Promise.all(needed.map((g) => g.load()))));
+          starryNight = await createStarryNight([...EAGER, ...active], starryOptions);
+        } catch {
+          for (const g of needed) requested.delete(g.scope);
+        }
+      });
+    }
+    await chain; // if a grammar is loading, wait until it finishes (so everything is ready before rendering)
+  }
+}
+
+/**
+ * The tree of a source buffer: `<pre class="source-view"><code>` with one `<span class="line">` per line. Built from
+ * text nodes and starry-night's output only, so nothing in the file is interpreted as HTML.
+ */
+function sourceTree(text: string, path: string, starryNight: StarryNight): HastRoot {
+  const all = sourceLines(text);
+  const shown = all.length > MAX_LINES ? all.slice(0, MAX_LINES) : all;
+  const notice = (message: string): Element => ({
+    type: "element",
+    tagName: "p",
+    properties: { className: ["source-notice"] },
+    children: [{ type: "text", value: message }],
+  });
+  if (shown.length === 0) return { type: "root", children: [notice("(empty file)")] };
+  const body = shown.join("\n");
+  let lines: ElementContent[][] | null = null;
+  const scope = languageFlags(path)
+    .map((flag) => starryNight.flagToScope(flag))
+    .find((s) => s !== undefined);
+  if (scope && canHighlight(body, shown)) {
+    try {
+      lines = splitLines(starryNight.highlight(body, scope).children as ElementContent[]);
+    } catch {
+      // The grammar is not loaded (a path that bypasses prepareSource). Show it as is, without coloring
+    }
+  }
+  lines ??= shown.map((line) => (line === "" ? [] : [{ type: "text", value: line }]));
+  const pre: Element = {
+    type: "element",
+    tagName: "pre",
+    // The number of digits sets the width of the line-number column (style.css)
+    properties: { className: ["source-view"], dataDigits: String(String(lines.length).length) },
+    children: [
+      {
+        type: "element",
+        tagName: "code",
+        properties: {},
+        children: lines.map((children, i) => ({
+          type: "element",
+          tagName: "span",
+          properties: { className: ["line"], dataSourceLine: String(i + 1) },
+          children: [...children, { type: "text", value: "\n" }],
+        })),
+      },
+    ],
+  };
+  const children: Element[] = [pre];
+  if (all.length > shown.length) {
+    const fmt = (n: number): string => n.toLocaleString("en-US");
+    children.push(notice(`Showing the first ${fmt(shown.length)} of ${fmt(all.length)} lines`));
+  }
+  return { type: "root", children };
 }

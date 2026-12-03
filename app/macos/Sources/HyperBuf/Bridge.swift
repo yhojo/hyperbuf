@@ -5,6 +5,7 @@ import Foundation
 import HyperBufKit
 import HyperBufProtocol
 import OSLog
+import UniformTypeIdentifiers
 import WebKit
 
 /// The macOS implementation of the Web core's `window.hyperbufHost` (the contract in core/src/host.ts). One per frame.
@@ -42,6 +43,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 projectRoot: (dir) => call({ op: "project-root", path: dir }),
                 vcsBranch: (dir) => call({ op: "vcs-branch", path: dir }),
                 readFile: (path) => call({ op: "read", path }),
+                chooseFile: (dir) => call({ op: "choose-file", path: dir }),
                 readText: (path) => call({ op: "read-text", path }),
                 checkAccess: (paths) => call({ op: "check-access", paths }),
                 allow: (remember) => call({ op: "allow", remember }),
@@ -163,6 +165,20 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 replyHandler(try access.readMarkdown(path), nil)
             } catch {
                 replyHandler(nil, Bridge.describe(error))
+            }
+        case "choose-file":
+            // The macOS open panel as a sheet on the frame. The user chooses the path, so it is not judged
+            guard let path = body["path"] as? String, path.hasPrefix("/"), let window = frame.window else {
+                return replyHandler(nil, "bad request")
+            }
+            let panel = NSOpenPanel()
+            panel.canChooseFiles = true
+            panel.canChooseDirectories = false
+            panel.allowsMultipleSelection = false
+            panel.directoryURL = URL(fileURLWithPath: path, isDirectory: true)
+            if let markdown = UTType(filenameExtension: "md") { panel.allowedContentTypes = [markdown] }
+            panel.beginSheetModal(for: window) { response in
+                replyHandler(response == .OK ? panel.url?.path ?? NSNull() : NSNull(), nil)
             }
         case "read-text":
             guard let path = body["path"] as? String else { return replyHandler(nil, "bad request") }

@@ -21,6 +21,15 @@ import Testing
         #expect(try load(t, "{}") == UserSettings())
     }
 
+    @Test func openFileDialogDefaultsToOnAndRejectsNonBoolean() throws {
+        let t = try TempProject()
+        defer { t.remove() }
+        #expect(try load(t, "{}").openFileDialog)
+        #expect(try !load(t, #"{"openFileDialog": false}"#).openFileDialog)
+        let bad = try load(t, #"{"openFileDialog": "no"}"#)
+        #expect(bad.openFileDialog && bad.problems.count == 1)
+    }
+
     @Test func gestureNavigationDefaultsToOnAndRejectsNonBoolean() throws {
         let t = try TempProject()
         defer { t.remove() }

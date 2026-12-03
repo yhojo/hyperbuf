@@ -18,6 +18,10 @@ This project adheres to [Semantic Versioning](https://semver.org/) from 1.0.0 on
 
 - Links to text files that are not Markdown (source code, JSON, configuration files, logs) now open the file as highlighted text with line numbers, like a file page on GitHub, instead of failing with "not a markdown file". The visit is pushed onto the reference history, so Back returns to the document, and a link can point to a line (`src/main.ts#L42`, `#L10-L20` or `#line:42`). The language is chosen from the file name; the file's content is always shown as text (HTML is not rendered). Such files open only from a link in a document: `C-x C-f`, listings, search, the CLI and Emacs stay limited to Markdown. Files over 1 MB and files that are not UTF-8 text are not opened; highlighting is skipped for files over 256 KB or with very long lines.
 
+### Changed
+
+- `File > Open File…` (`Cmd-O`) now shows the macOS file dialog, starting in the directory of the active buffer and offering Markdown files, instead of the minibuffer of `C-x C-f`. `C-x C-f` itself is unchanged. Set `"openFileDialog": false` in `config.json` to get the earlier behavior back. The dialog is also available as the command `open-file-dialog`.
+
 ### Fixed
 
 - With a Japanese input source, Option + letter in the minibuffer (`M-p` / `M-n`, and the new word keys) no longer starts a conversion holding a symbol such as `∫`; the key works as Meta. Cancelling a dead key's conversion (`M-n`, `M-e`) now keeps the cursor where it was.

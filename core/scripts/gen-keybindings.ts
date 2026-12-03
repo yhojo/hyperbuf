@@ -20,6 +20,7 @@ const GROUPS: readonly { title: string; commands: readonly string[] }[] = [
     title: "Files and buffers",
     commands: [
       "find-file",
+      "open-file-dialog",
       "project-find-file",
       "switch-buffer",
       "kill-buffer",

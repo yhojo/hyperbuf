@@ -182,7 +182,10 @@ final class AppModel: NSObject, NSWindowDelegate {
     // MARK: Menu actions (from MainMenu)
 
     @objc func menuNewFrame(_ sender: Any?) { newFrame() }
-    @objc func menuOpenFile(_ sender: Any?) { runCommand("find-file") }
+    /// `File > Open File…` (`Cmd-O`): the macOS file dialog, or the minibuffer (`find-file`) with `openFileDialog` off.
+    @objc func menuOpenFile(_ sender: Any?) {
+        runCommand(UserSettings.load().openFileDialog ? "open-file-dialog" : "find-file")
+    }
     @objc func menuPrint(_ sender: Any?) { runCommand("print-buffer") }
     @objc func menuRevealConfig(_ sender: Any?) { ConfigLocation.reveal() }
 

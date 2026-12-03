@@ -38,7 +38,7 @@ import { locateFromDom } from "./locate-dom.ts";
 import { ensureBuffer, errorMessage, follow, openAt } from "./navigation.ts";
 import { isSourcePath } from "../source.ts";
 import { abbreviateHome, printTitle } from "../paths.ts";
-import { bufferNames, currentProjectRoot } from "./directory.ts";
+import { bufferNames, currentProjectRoot, defaultDirectory } from "./directory.ts";
 import { projectBuffers } from "./project.ts";
 import { displayDir, promptFindFile, promptFindFileRecursive } from "./files.ts";
 import { searchProject } from "./search.ts";
@@ -76,6 +76,7 @@ export const COMMAND_NAMES = [
   "project-switch-to-buffer",
   "project-kill-buffers",
   "find-file",
+  "open-file-dialog",
   "project-find-file",
   "forget-remembered-path",
   "forget-remembered-site",
@@ -139,6 +140,8 @@ export const COMMAND_DOCS: Readonly<Record<CommandName, string>> = {
     "Kill all buffers of the current project (same project root) after confirming",
   "find-file":
     "Visit a file (path completion starting at the base directory; RET enters a directory; ~/, ../ and absolute paths also work)",
+  "open-file-dialog":
+    "Visit a file chosen in the system file dialog, starting at the base directory (File > Open File…)",
   "project-find-file":
     "Visit a Markdown file from a recursive list under the base directory (../, ~/ and absolute paths change the base)",
   "forget-remembered-path":
@@ -336,6 +339,8 @@ export function createCommands(ctx: AppContext): Commands {
       echo.message(`Killed ${paths.length} buffer${paths.length === 1 ? "" : "s"} in ${where}`);
     },
     "find-file": () => openPicked(promptFindFile(ctx)),
+    "open-file-dialog": () =>
+      openPicked(host.chooseFile?.(defaultDirectory(ctx)) ?? promptFindFile(ctx)),
     "forget-remembered-path": async () => {
       const remembered = (await host.listRemembered?.()) ?? [];
       if (!remembered.length) return void echo.message("No remembered paths");

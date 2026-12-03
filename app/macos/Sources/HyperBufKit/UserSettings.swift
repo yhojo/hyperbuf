@@ -43,6 +43,8 @@ public struct UserSettings: Sendable, Equatable {
     public var modeLineVcsBranch = true
     /// Whether a two-finger swipe and the mouse back / forward buttons move in the reference history.
     public var gestureNavigation = true
+    /// Whether `File > Open File…` (`Cmd-O`) shows the macOS file dialog (`false`: the minibuffer, as `C-x C-f`).
+    public var openFileDialog = true
     /// How the frame title is built (`default`: file name and directory, `simple`: fixed, `filename`: file name only).
     public var frameTitleFormat = FrameTitleFormat.default
     /// Appearance (light / dark). Defaults to following the OS.
@@ -77,6 +79,7 @@ public struct UserSettings: Sendable, Equatable {
         settings.followUpdates = flag("followUpdates", settings.followUpdates)
         settings.modeLineVcsBranch = flag("modeLineVcsBranch", settings.modeLineVcsBranch)
         settings.gestureNavigation = flag("gestureNavigation", settings.gestureNavigation)
+        settings.openFileDialog = flag("openFileDialog", settings.openFileDialog)
         if let raw = object["appearance"] {
             if let name = raw as? String, let value = Appearance(rawValue: name) {
                 settings.appearance = value

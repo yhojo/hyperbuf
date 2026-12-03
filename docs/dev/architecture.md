@@ -32,7 +32,7 @@ The structure of HyperBuf and its technology decisions. Details of each part are
 
   | Role                 | Contents                                                                                                                                                                |
   | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Files                | `listDirectory` (one level), `listTree` (recursive listing), `projectRoot`, `readFile`, `watch` / `onFileChanged` (change notification)                                 |
+  | Files                | `listDirectory` (one level), `listTree` (recursive listing), `projectRoot`, `readFile`, `chooseFile` (the OS file dialog), `watch` / `onFileChanged` (change notification)                                 |
   | Search               | `search` (full-text search)                                                                                                                                             |
   | Access checks        | `checkAccess`, approving and remembering confirmations (`allow`, `listRemembered`, `forget`), checking and remembering external URLs (`checkUrl`, `rememberSite`, etc.) |
   | Settings             | `getConfig` (key bindings, various settings, settings problems)                                                                                                         |

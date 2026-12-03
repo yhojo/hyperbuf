@@ -13,6 +13,7 @@ For an introduction to the basic operations, see [getting-started.md](getting-st
 | Key | Command | Description |
 | --- | --- | --- |
 | `C-x C-f` | `find-file` | Visit a file (path completion starting at the base directory; RET enters a directory; ~/, ../ and absolute paths also work) |
+| (unbound; use `M-x`) | `open-file-dialog` | Visit a file chosen in the system file dialog, starting at the base directory (File > Open File…) |
 | `C-x p f` | `project-find-file` | Visit a Markdown file from a recursive list under the base directory (../, ~/ and absolute paths change the base) |
 | `C-x b` | `switch-buffer` | Switch to a buffer chosen from the open buffers (most recently used first) |
 | `C-x k` | `kill-buffer` | Kill a buffer (its references are removed from every window's history) |

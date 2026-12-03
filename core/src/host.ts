@@ -110,6 +110,11 @@ export interface HyperbufHost {
    */
   readFile(path: string): Promise<string>;
   /**
+   * Has the user choose a Markdown file in the OS's own file dialog, starting in `dir` (`open-file-dialog`).
+   * Resolves to the absolute path, or null if cancelled. When absent (dev server), the command falls back to `find-file`.
+   */
+  chooseFile?(dir: string): Promise<string | null>;
+  /**
    * Reads a text file that is not Markdown, for a source buffer (docs/dev/buffer-model.md §2.3). The Web core calls it
    * only for the target of a link in a document (and to bring such a buffer back: reload, history, session).
    * The shell decides what is a text file (by content, not by extension) and refuses large files. Like `readFile`,

@@ -216,6 +216,10 @@ Searches the document shown in the selected window while the search term is type
 - Not implemented: printing only the selection, headers / footers, and settings for margins.
 - Check: `scripts/integration-test-print.sh` (the print job is written to a PDF instead of showing the dialog; [debug-environment.md](debug-environment.md)). The dialog itself and the native `Cmd-P` key path are checked by hand.
 
+### 6.6 Open File dialog (`open-file-dialog`, `Cmd-O`)
+
+`File > Open File…` (`Cmd-O`) runs `open-file-dialog`: the macOS open panel, as a sheet on the frame, starting in the base directory (`default-directory`) and offering Markdown files. The menu bar follows macOS conventions, so its Open item is the dialog a newcomer expects; `C-x C-f` (`find-file`, the minibuffer) is unchanged. With `openFileDialog` set to `false` the menu item runs `find-file` instead. The Web core asks the shell for the path (`chooseFile` in the host contract) and opens it the same way as a path picked in the minibuffer (chosen by the user, so not judged); a host without `chooseFile` falls back to `find-file`.
+
 ## 7. Design decisions and open questions
 
 **The direction is not to show a cursor in the viewing screen.** How to select text for copying will be considered separately.

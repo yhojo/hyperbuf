@@ -22,6 +22,7 @@ All the settings you write live in a single file.
 | `followUpdates`          | boolean             | `false`                          | [Document display](#document-display)                         |
 | `modeLineVcsBranch`      | boolean             | `true`                           | [Project root](#project-root)                                 |
 | `gestureNavigation`      | boolean             | `true`                           | [Gestures](#gestures-gesturenavigation)                       |
+| `openFileDialog`         | boolean             | `true`                           | [Open File dialog](#open-file-dialog-openfiledialog)          |
 | `restoreSession`         | boolean             | `true`                           | [Restoring the previous state](#restoring-the-previous-state) |
 | `warnPaths`              | array of strings    | built-in list (see below)        | [File access](#file-access)                                   |
 | `allowPaths`             | array of strings    | built-in list (see below)        | [File access](#file-access)                                   |
@@ -47,6 +48,7 @@ All the settings you write live in a single file.
   "followUpdates": false,
   "modeLineVcsBranch": true,
   "gestureNavigation": true,
+  "openFileDialog": true,
   "appearance": "system",
   "alpha": [100, 100],
   "frameTitleFormat": "default",
@@ -116,6 +118,16 @@ All the settings you write live in a single file.
 - Swiping right goes back and swiping left goes forward (the direction with macOS "Natural scrolling" on). The mouse's back / forward buttons (buttons 4 and 5) do the same. They act on the window under the pointer, like `back` / `forward`.
 - A swipe that starts over something that can still scroll horizontally (a wide table or code block) scrolls it instead. One swipe moves one step, and the inertia after it does not move further.
 - Set it to `false` to turn the gestures off, for example if horizontal scrolling on a trackpad triggers them by accident. The keys (`C-b` / `C-f`, `←` / `→`, `Cmd+[` / `Cmd+]`) are not affected.
+
+## Open File dialog (`openFileDialog`)
+
+| Key              | Type    | Meaning                                                                                                    |
+| ---------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
+| `openFileDialog` | boolean | Whether `File > Open File…` (`Cmd-O`) shows the macOS file dialog. **The default is `true`** |
+
+- The dialog starts in the directory of the active buffer and offers Markdown files.
+- With `false`, `Cmd-O` does the same as `C-x C-f` (`find-file`): the file is chosen in the minibuffer.
+- `C-x C-f` is not affected. The dialog is also a command (`open-file-dialog`), so it can be run with `M-x` or bound to a key in `keybindings`.
 
 ## Restoring the previous state
 

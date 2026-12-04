@@ -26,7 +26,7 @@ UI text is fixed to English (not localized).
 
 - Rule of thumb: **the menu bar and dialogs are macOS; inside a frame is Emacs.** Cmd-key shortcuts are used for the macOS standard and do not collide with Emacs keys (`C- / M-`).
 - **The terminology mismatch is accepted.** An Emacs frame is a "window" on macOS, so what the Window menu lists is frames. Menus use macOS words; help and documents are written in Emacs words.
-- The display of Window menu items (`HyperBuf [N]`) is, for the time being, the same as the window title. The ideal form is still under consideration.
+- A Window menu item shows the same string as the window title (the file name and directory of the frame's selected buffer, plus ` [N]` with several frames; `docs/dev/buffer-model.md` §6.10), as the window list of a macOS application does.
 
 ## 3. Language of documents
 

@@ -209,14 +209,23 @@ final class AppModel: NSObject, NSWindowDelegate {
     func refreshTitle(of frame: FrameSession) { applyTitle(to: frame) }
 
     /// `README.md — hyperbuf/docs/user`, plus ` [slot]` when there are several frames (setting `frameTitleFormat`).
-    private func applyTitle(to frame: FrameSession) {
+    private func title(of frame: FrameSession) -> String {
         let base = FrameTitle.title(
             path: frame.activeBufferPath, root: frame.activeBufferRoot, home: frame.access.home,
             format: UserSettings.load().frameTitleFormat)
-        frame.window?.title = frames.count > 1 ? "\(base) [\(frame.slot)]" : base
+        return FrameTitle.label(base, slot: frame.slot, frameCount: frames.count)
     }
 
-    /// Rebuilds the frame items of the Window menu (open frames only; `Cmd-<slot>`, the frontmost is marked).
+    /// Sets the title of the frame's window and of its Window menu item. The item is retitled in place, not rebuilt:
+    /// the project root search can finish while the menu is open.
+    private func applyTitle(to frame: FrameSession) {
+        let title = title(of: frame)
+        frame.window?.title = title
+        windowMenu?.items.first { $0.tag == frame.slot && !$0.isSeparatorItem }?.title = title
+    }
+
+    /// Rebuilds the frame items of the Window menu (open frames only, titled like their windows; `Cmd-<slot>`,
+    /// the frontmost is marked).
     /// The standard items (minimize, zoom, full screen) are left as they are.
     func refreshWindowMenu() {
         guard let menu = windowMenu else { return }
@@ -227,8 +236,9 @@ final class AppModel: NSObject, NSWindowDelegate {
         separator.tag = slots[0]
         menu.addItem(separator)
         for slot in slots {
+            guard let frame = frames[slot] else { continue }
             let item = menu.addItem(
-                withTitle: "HyperBuf [\(slot)]", action: #selector(menuActivateFrame(_:)), keyEquivalent: "\(slot)")
+                withTitle: title(of: frame), action: #selector(menuActivateFrame(_:)), keyEquivalent: "\(slot)")
             item.target = self
             item.tag = slot
             item.state = slot == activeSlot ? .on : .off

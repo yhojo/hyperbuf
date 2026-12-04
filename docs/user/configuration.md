@@ -96,6 +96,7 @@ All the settings you write live in a single file.
 
 - The title shows the buffer of the selected window. With `default`, the directory is written relative to the project root and starts with the root's name (`hyperbuf/docs/user`); outside a project it is the directory with `~` for your home. More than four components are cut from the front (`…/b/c/d`).
 - With several frames, ` [slot]` is appended (`README.md — hyperbuf/docs/user [2]`). Without a buffer, or for a virtual buffer such as search results, the title is `HyperBuf`.
+- The Window menu lists each frame with this same title.
 - The title appears in screen sharing and in the window lists of macOS (Mission Control, `Cmd-\``). Use `simple` to keep directory names out of them.
 - Project roots are found as in [Project root](#project-root). The title is first shown without the root and is corrected as soon as the search finishes.
 

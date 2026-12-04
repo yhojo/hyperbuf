@@ -44,6 +44,12 @@ import Testing
         #expect(title("relative.md") == "HyperBuf")
     }
 
+    @Test func theSlotIsAppendedOnlyWithSeveralFrames() {
+        #expect(FrameTitle.label("a.md — ~", slot: 1, frameCount: 1) == "a.md — ~")
+        #expect(FrameTitle.label("a.md — ~", slot: 2, frameCount: 2) == "a.md — ~ [2]")
+        #expect(FrameTitle.label("HyperBuf", slot: 3, frameCount: 2) == "HyperBuf [3]")
+    }
+
     @Test func filenameFormatShowsOnlyTheName() {
         #expect(title("/Users/me/work/hyperbuf/README.md", root: "/Users/me/work/hyperbuf", .filename) == "README.md")
     }

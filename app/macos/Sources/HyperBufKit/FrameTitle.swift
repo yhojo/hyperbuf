@@ -36,6 +36,11 @@ public enum FrameTitle {
         return name + separator + directoryLabel(PathUtil.parent(path), root: root, home: home)
     }
 
+    /// The title as shown: ` [slot]` is appended while several frames are open (the title bar and the Window menu).
+    public static func label(_ title: String, slot: Int, frameCount: Int) -> String {
+        frameCount > 1 ? "\(title) [\(slot)]" : title
+    }
+
     /// `<root name>/<relative directory>` inside a project, otherwise the directory with `~` for the home.
     static func directoryLabel(_ dir: String, root: String?, home: String) -> String {
         let label: String

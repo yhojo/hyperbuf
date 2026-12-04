@@ -22,6 +22,8 @@ This project adheres to [Semantic Versioning](https://semver.org/) from 1.0.0 on
 
 - `File > Open File…` (`Cmd-O`) now shows the macOS file dialog, starting in the directory of the active buffer and offering Markdown files, instead of the minibuffer of `C-x C-f`. `C-x C-f` itself is unchanged. Set `"openFileDialog": false` in `config.json` to get the earlier behavior back. The dialog is also available as the command `open-file-dialog`.
 
+- The Window menu now lists each frame with its title (the file name and directory of its selected buffer, such as `README.md — hyperbuf/docs/user [2]`) instead of `HyperBuf [N]`. It follows the setting `frameTitleFormat`.
+
 ### Fixed
 
 - With a Japanese input source, Option + letter in the minibuffer (`M-p` / `M-n`, and the new word keys) no longer starts a conversion holding a symbol such as `∫`; the key works as Meta. Cancelling a dead key's conversion (`M-n`, `M-e`) now keeps the cursor where it was.

@@ -8,7 +8,7 @@ HyperBuf is a macOS document viewer for reading large numbers of Markdown docume
 
 It is more than a Markdown previewer. It combines the **buffer / window / frame** model that comes from Emacs with a browser-like reference history, so that instead of opening documents "one at a time" you can **move across them, compare them and go back and forth**.
 
-**Status:** v1.0.0 (2026-10-25), the first stable release. The source is public and the builds are published on GitHub Releases. The builds are Developer ID signed and notarized Universal (arm64 + x86_64) builds, and macOS 14 or later is required.
+**Status:** v1.1.0 (2026-12-05); v1.0.0 (2026-10-25) was the first stable release. The source is public and the builds are published on GitHub Releases. The builds are Developer ID signed and notarized Universal (arm64 + x86_64) builds, and macOS 14 or later is required.
 
 ## Where the name comes from
 
